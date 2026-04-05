@@ -1,0 +1,11 @@
+name: "Bearer Auth API"
+base_url: "https://api.example.com"
+auth:
+  type: bearer
+  token: "my-secret-token"
+endpoints:
+  - name: "Protected"
+    path: "/protected"
+    method: GET
+    expected:
+      status_code: 200

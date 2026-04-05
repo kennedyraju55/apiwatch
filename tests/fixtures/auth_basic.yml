@@ -1,0 +1,12 @@
+name: "Basic Auth API"
+base_url: "https://api.example.com"
+auth:
+  type: basic
+  username: "admin"
+  password: "secret"
+endpoints:
+  - name: "Protected"
+    path: "/protected"
+    method: GET
+    expected:
+      status_code: 200

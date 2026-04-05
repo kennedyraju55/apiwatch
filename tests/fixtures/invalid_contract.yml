@@ -1,0 +1,4 @@
+name: "Bad Contract"
+endpoints:
+  - no_name_here: true
+    path: "/test"

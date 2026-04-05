@@ -1,0 +1,70 @@
+# apiwatch Contract — GitHub API Example
+# Tests the public GitHub REST API
+
+name: "GitHub REST API"
+version: "1.0"
+description: "Contract tests for GitHub's public REST API"
+base_url: "https://api.github.com"
+
+variables:
+  owner: "kennedyraju55"
+
+default_timeout: 15
+default_retries: 1
+
+endpoints:
+  - name: "API Root"
+    path: "/"
+    method: GET
+    tags: [smoke, health]
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      max_response_time_ms: 3000
+      headers:
+        X-RateLimit-Limit: "*"
+
+  - name: "Get User Profile"
+    path: "/users/${owner}"
+    method: GET
+    tags: [users]
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      max_response_time_ms: 3000
+      json_schema:
+        type: object
+        required: ["login", "id", "html_url"]
+        properties:
+          login:
+            type: string
+          id:
+            type: integer
+          html_url:
+            type: string
+
+  - name: "List User Repos"
+    path: "/users/${owner}/repos"
+    method: GET
+    query_params:
+      per_page: "5"
+      sort: "updated"
+    tags: [repos]
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      max_response_time_ms: 5000
+      json_schema:
+        type: array
+        items:
+          type: object
+          required: ["name", "full_name"]
+
+  - name: "Rate Limit Status"
+    path: "/rate_limit"
+    method: GET
+    tags: [health, rate-limit]
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      max_response_time_ms: 2000

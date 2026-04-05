@@ -1,0 +1,79 @@
+name: "Test API Contract"
+version: "1.0"
+description: "Contract for unit testing"
+base_url: "http://localhost:9999"
+
+variables:
+  api_version: "v1"
+  app_name: "testapp"
+
+auth:
+  type: bearer
+  token: "test-token-123"
+
+default_timeout: 10
+default_retries: 0
+
+endpoints:
+  - name: "Health Check"
+    path: "/health"
+    method: GET
+    tags: [health, smoke]
+    expected:
+      status_code: 200
+      max_response_time_ms: 1000
+      body_contains: ["ok"]
+
+  - name: "Get Users"
+    path: "/${api_version}/users"
+    method: GET
+    tags: [users]
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      max_response_time_ms: 3000
+      json_schema:
+        type: object
+        required: ["data"]
+        properties:
+          data:
+            type: array
+
+  - name: "Create User"
+    path: "/${api_version}/users"
+    method: POST
+    body:
+      name: "Test User"
+      email: "test@example.com"
+    headers:
+      Content-Type: "application/json"
+    tags: [users, write]
+    expected:
+      status_code: 201
+      content_type: "application/json"
+      max_response_time_ms: 5000
+
+  - name: "Disabled Endpoint"
+    path: "/disabled"
+    method: GET
+    enabled: false
+    expected:
+      status_code: 200
+
+  - name: "Slow Endpoint"
+    path: "/slow"
+    method: GET
+    tags: [performance]
+    timeout: 15
+    expected:
+      status_code: 200
+      max_response_time_ms: 500
+
+  - name: "Check Headers"
+    path: "/headers"
+    method: GET
+    tags: [headers]
+    expected:
+      status_code: 200
+      headers:
+        X-Custom-Header: "test-value"
