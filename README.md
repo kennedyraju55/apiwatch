@@ -1,269 +1,125 @@
-<p align="center">
-  <h1 align="center">🔍 apiwatch</h1>
-  <p align="center">
-    <strong>API Contract Testing & Health Monitor CLI</strong>
-  </p>
-  <p align="center">
-    Continuously validate your APIs against YAML contracts.<br/>
-    Detect breaking changes, performance degradation, and contract violations — before your users do.
-  </p>
-  <p align="center">
-    <a href="#installation">Installation</a> •
-    <a href="#quick-start">Quick Start</a> •
-    <a href="#features">Features</a> •
-    <a href="#contract-format">Contract Format</a> •
-    <a href="#cicd-integration">CI/CD</a> •
-    <a href="#reports">Reports</a>
-  </p>
-</p>
+# 🔍 apiwatch
+
+<div align="center">
+
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Click](https://img.shields.io/badge/Click-CLI-000000?style=for-the-badge&logo=python&logoColor=white)](https://click.palletsprojects.com)
+[![Rich](https://img.shields.io/badge/Rich-Terminal-FF4B4B?style=for-the-badge&logo=python&logoColor=white)](https://rich.readthedocs.io)
+[![async/await](https://img.shields.io/badge/async-aiohttp-009688?style=for-the-badge&logo=python&logoColor=white)](https://docs.aiohttp.org)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+**API Contract Testing & Health Monitor CLI**
+
+[Features](#-features) • [Quick Start](#-quick-start) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [CI/CD](#cicd-integration)
+
+</div>
 
 ---
 
-## The Problem
+## 🎯 One-Liner
 
-In 2026, AI generates 70-80% of routine code — including API endpoints. But APIs break silently:
+Production-grade Python CLI that continuously validates your live APIs against YAML contract definitions. Detect breaking changes, performance degradation, and contract violations before your users do.
 
-- **Contract drift**: Response schemas change without notice
-- **Performance degradation**: Response times creep up until SLAs are missed  
-- **Silent failures**: Status codes change, headers disappear, fields go missing
-- **Documentation rot**: API docs don't match actual behavior
+---
 
-Existing tools (Postman, Swagger) are heavy, manual, and GUI-dependent. There's no lightweight, CI-native CLI tool for continuous API contract testing.
-
-## The Solution
-
-**apiwatch** is a production-grade Python CLI that tests your live API endpoints against YAML contract definitions. Define what your API *should* do, and apiwatch continuously verifies it *actually does*.
+## 🏗️ Architecture
 
 ```
-$ apiwatch scan contract.yml
-
-╭──────────────────────────────────────────────────────╮
-│ 🔍 apiwatch v1.0.0 — API Contract Testing & Health  │
-╰──────────────────────────────────────────────────────╯
-📄 Loading contract: contract.yml
-
-              Test Results
-┏━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┓
-┃ Endpoint        ┃ Method ┃ Status   ┃ Time     ┃
-┡━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━┩
-│ Health Check    │  GET   │ ✅ PASSED │    45ms  │
-│ Get Users       │  GET   │ ✅ PASSED │   120ms  │
-│ Create User     │  POST  │ ❌ FAILED │   350ms  │
-│ Rate Limit      │  GET   │ ✅ PASSED │    80ms  │
-└─────────────────┴────────┴──────────┴──────────┘
-
-❌ Create User — POST /v1/users
-   [critical] Expected status 201, got 500
-      Expected: 201
-      Actual:   500
-
-╭─────────── Summary ───────────╮
-│ Total: 4 │ ✅ 3 │ ❌ 1 │ 75% │
-╰───────────────────────────────╯
+┌────────────────────────────────┐
+│   Click CLI Interface          │
+│   - scan, validate, init cmds  │
+│   - Rich formatted output      │
+└────────────────┬───────────────┘
+                 │
+┌────────────────▼───────────────┐
+│   Contract Parser              │
+│   - YAML contract loading      │
+│   - Variable substitution      │
+│   - Schema validation          │
+└────────────────┬───────────────┘
+                 │
+┌────────────────▼───────────────┐
+│   Async Test Runner            │
+│   - Parallel execution         │
+│   - Retry logic                │
+│   - Timeout handling           │
+└────────────────┬───────────────┘
+                 │
+┌────────────────▼───────────────┐
+│   Multi-Format Reporters       │
+│   - Terminal (Rich)            │
+│   - JSON, HTML, JUnit XML      │
+│   - CI/CD integration          │
+└────────────────────────────────┘
 ```
 
-## Installation
+---
 
-```bash
-pip install -e .
-
-# Or with dev dependencies for testing:
-pip install -e ".[dev]"
-```
-
-### Requirements
-
-- Python 3.10+
-- No external services or API keys needed
-
-## Quick Start
-
-### 1. Generate a sample contract
-
-```bash
-apiwatch init my-api.yml
-```
-
-### 2. Edit the contract with your API endpoints
-
-```yaml
-name: "My API"
-base_url: "https://api.myservice.com"
-
-endpoints:
-  - name: "Health Check"
-    path: "/health"
-    method: GET
-    expected:
-      status_code: 200
-      max_response_time_ms: 1000
-```
-
-### 3. Run the tests
-
-```bash
-apiwatch scan my-api.yml
-```
-
-### 4. Validate contract syntax (without hitting APIs)
-
-```bash
-apiwatch validate my-api.yml
-```
-
-## Features
+## ✨ Features
 
 | Feature | Description |
 |---------|-------------|
-| 📋 **YAML Contracts** | Define API expectations in simple, readable YAML |
+| 📋 **YAML Contracts** | Define API expectations in readable YAML |
 | ✅ **Status Code Validation** | Verify exact HTTP status codes |
 | 📐 **JSON Schema Validation** | Validate response bodies against JSON Schema |
-| ⏱️ **Response Time SLAs** | Fail tests when endpoints exceed time thresholds |
+| ⏱️ **Response Time SLAs** | Fail tests when endpoints exceed thresholds |
 | 🔒 **Auth Support** | Bearer, Basic, API Key, Custom Header authentication |
 | 📊 **Multiple Reports** | Terminal (Rich), JSON, HTML, JUnit XML output |
 | 🏷️ **Tag Filtering** | Run subsets of tests by tag (e.g., `--tags smoke`) |
 | ⚡ **Parallel Execution** | Test endpoints concurrently with configurable limits |
 | 🔄 **Retry Logic** | Automatic retries with exponential backoff |
 | 🔗 **Variable Substitution** | Use `${var}` and `$ENV{VAR}` in contracts |
-| 🚀 **CI/CD Ready** | GitHub Actions workflow, JUnit reports, exit codes |
+| 🚀 **CI/CD Ready** | GitHub Actions, JUnit reports, proper exit codes |
 | 📦 **Zero Config** | Works out of the box — just point at a YAML file |
 
-## Contract Format
+---
 
-### Full Example
+## 🚀 Quick Start
 
-```yaml
-name: "Production API Contract"
-version: "1.0"
-description: "Contract tests for production API"
-base_url: "https://api.example.com"
+### Prerequisites
 
-# Variable substitution
-variables:
-  api_version: "v2"
-  app_id: "myapp"
+- **Python 3.10+**
+- No external services or API keys needed
 
-# Authentication
-auth:
-  type: bearer             # none | bearer | basic | api_key | custom_header
-  token: $ENV{API_TOKEN}   # Read from environment variable
-
-# Defaults
-default_timeout: 30
-default_retries: 1
-
-endpoints:
-  - name: "Health Check"
-    path: "/health"
-    method: GET
-    tags: [smoke, health]
-    description: "Verify the API is alive"
-    expected:
-      status_code: 200
-      max_response_time_ms: 500
-      body_contains: ["ok", "healthy"]
-
-  - name: "List Users"
-    path: "/${api_version}/users"
-    method: GET
-    query_params:
-      page: "1"
-      limit: "10"
-    tags: [users, read]
-    expected:
-      status_code: 200
-      content_type: "application/json"
-      max_response_time_ms: 2000
-      headers:
-        X-RateLimit-Limit: "*"   # Wildcard: just check header exists
-      json_schema:
-        type: object
-        required: ["data", "total"]
-        properties:
-          data:
-            type: array
-            items:
-              type: object
-              required: ["id", "name", "email"]
-          total:
-            type: integer
-
-  - name: "Create User"
-    path: "/${api_version}/users"
-    method: POST
-    headers:
-      Content-Type: "application/json"
-      X-Request-ID: "test-123"
-    body:
-      name: "Test User"
-      email: "test@example.com"
-    tags: [users, write]
-    retries: 2
-    timeout: 15
-    expected:
-      status_code: 201
-      content_type: "application/json"
-      max_response_time_ms: 5000
-      body_not_contains: ["error", "failed"]
-
-  - name: "Disabled Test"
-    path: "/skip-me"
-    method: GET
-    enabled: false    # Skip this endpoint
-```
-
-### Authentication Types
-
-```yaml
-# Bearer Token
-auth:
-  type: bearer
-  token: "your-jwt-token"
-  # Or from environment: token: $ENV{API_TOKEN}
-
-# Basic Auth
-auth:
-  type: basic
-  username: "admin"
-  password: $ENV{API_PASSWORD}
-
-# API Key (in header)
-auth:
-  type: api_key
-  api_key_name: "X-API-Key"
-  api_key_value: $ENV{API_KEY}
-  api_key_in: "header"       # or "query"
-
-# Custom Header
-auth:
-  type: custom_header
-  header_name: "X-Custom-Auth"
-  header_value: "custom-token-value"
-```
-
-### Validation Options
-
-| Field | Description | Severity |
-|-------|-------------|----------|
-| `status_code` | Expected HTTP status code | 🔴 CRITICAL |
-| `json_schema` | JSON Schema for response body | 🔴 CRITICAL |
-| `max_response_time_ms` | Maximum response time in ms | 🟠 HIGH |
-| `content_type` | Expected Content-Type header | 🟠 HIGH |
-| `body_contains` | Strings that must be in response | 🟠 HIGH |
-| `body_not_contains` | Strings that must NOT be in response | 🟠 HIGH |
-| `headers` | Expected response headers (use `"*"` for existence check) | 🟡 MEDIUM |
-
-## CLI Commands
-
-### `apiwatch scan`
-
-Run contract tests against live endpoints.
+### Installation
 
 ```bash
-# Basic scan
+# Clone the repository
+git clone https://github.com/kennedyraju55/apiwatch.git
+cd apiwatch
+
+# Install (development mode)
+pip install -e .
+
+# Or with dev dependencies
+pip install -e ".[dev]"
+```
+
+### First Run
+
+```bash
+# Initialize a sample contract
+apiwatch init my-api.yml
+
+# Edit my-api.yml with your API endpoints
+# Then run tests
+apiwatch scan my-api.yml
+
+# Validate syntax without hitting APIs
+apiwatch validate my-api.yml
+```
+
+---
+
+## 📚 CLI Reference
+
+### Commands
+
+```bash
+# Run contract tests
 apiwatch scan contract.yml
 
-# JSON output to file
+# JSON output
 apiwatch scan contract.yml -f json -o results.json
 
 # HTML report
@@ -275,60 +131,98 @@ apiwatch scan contract.yml -f junit -o results.xml
 # Filter by tags
 apiwatch scan contract.yml -t smoke -t health
 
-# Sequential execution
-apiwatch scan contract.yml --sequential
-
 # Limit concurrency
 apiwatch scan contract.yml -c 5
 
-# Quiet mode (just pass/fail)
-apiwatch scan contract.yml -q
-```
-
-### `apiwatch validate`
-
-Check contract YAML syntax without making HTTP requests.
-
-```bash
+# Validate contract syntax
 apiwatch validate contract.yml
-```
 
-### `apiwatch init`
-
-Generate a sample contract file to get started.
-
-```bash
+# Generate sample contract
 apiwatch init my-api.yml
 ```
 
-## Reports
+---
 
-### Terminal (Default)
-Rich-formatted tables with color-coded pass/fail status, response times, and detailed failure information.
+## 📝 Contract Format Example
 
-### JSON (`-f json`)
-Machine-readable JSON with full results, validation errors, and summary statistics. Perfect for custom integrations.
+```yaml
+name: "Production API Contract"
+version: "1.0"
+base_url: "https://api.example.com"
 
-### HTML (`-f html`)
-Self-contained HTML report with embedded CSS styling. No external dependencies. Great for sharing with stakeholders.
+# Variables and auth
+variables:
+  api_version: "v2"
+auth:
+  type: bearer
+  token: $ENV{API_TOKEN}
 
-### JUnit XML (`-f junit`)
-Standard JUnit XML format compatible with:
-- GitHub Actions test reporting
-- Jenkins test results
-- Azure DevOps test publishing
-- Any CI/CD system that supports JUnit
+endpoints:
+  - name: "Health Check"
+    path: "/health"
+    method: GET
+    tags: [smoke, health]
+    expected:
+      status_code: 200
+      max_response_time_ms: 500
 
-## CI/CD Integration
+  - name: "List Users"
+    path: "/${api_version}/users"
+    method: GET
+    expected:
+      status_code: 200
+      content_type: "application/json"
+      json_schema:
+        type: object
+        required: ["data", "total"]
+```
 
-### GitHub Actions
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| **Language** | Python 3.10+ |
+| **CLI Framework** | Click |
+| **Terminal UI** | Rich |
+| **HTTP Client** | aiohttp (async) |
+| **Schema Validation** | jsonschema |
+| **Config Format** | PyYAML |
+| **Testing** | pytest (90 tests, <1s) |
+| **Reporting** | Custom JSON, HTML, JUnit XML generators |
+
+---
+
+## 📂 Project Structure
+
+```
+apiwatch/
+├── src/apiwatch/
+│   ├── models.py               # Data models & enums
+│   ├── contract.py             # YAML parser
+│   ├── auth.py                 # Auth handlers
+│   ├── client.py               # Async HTTP client
+│   ├── validators.py           # Response validators
+│   ├── runner.py               # Test execution
+│   ├── cli.py                  # Click CLI
+│   └── reporters/              # Report generators
+├── tests/                       # 90 tests
+├── examples/                    # Sample contracts
+└── pyproject.toml              # Project config
+```
+
+---
+
+## 🔄 CI/CD Integration
+
+### GitHub Actions Example
 
 ```yaml
 name: API Contract Tests
 on:
   schedule:
-    - cron: '0 */6 * * *'  # Every 6 hours
-  pull_request:
+    - cron: '0 */6 * * *'
 
 jobs:
   api-tests:
@@ -344,89 +238,55 @@ jobs:
           API_TOKEN: ${{ secrets.API_TOKEN }}
 ```
 
-### Exit Codes
+---
 
-| Code | Meaning |
-|------|---------|
-| `0` | All tests passed |
-| `1` | One or more tests failed |
-| `2` | Fatal error (bad contract, parse error, etc.) |
-
-## Architecture
-
-```
-apiwatch/
-├── src/apiwatch/
-│   ├── models.py        # Data models (dataclasses + enums)
-│   ├── contract.py      # YAML contract parser with variable resolution
-│   ├── auth.py          # Authentication handlers (5 auth types)
-│   ├── client.py        # Async HTTP client (aiohttp + retry)
-│   ├── validators.py    # Response validators (6 validators + composite)
-│   ├── runner.py        # Test execution engine (parallel + sequential)
-│   ├── cli.py           # Click CLI with Rich output
-│   └── reporters/
-│       ├── json_reporter.py   # JSON report generator
-│       ├── html_reporter.py   # Self-contained HTML reports
-│       └── junit_reporter.py  # JUnit XML for CI/CD
-├── tests/               # 90 tests, <1s execution
-├── examples/            # Ready-to-use contract examples
-└── .github/workflows/   # CI pipeline
-```
-
-## Development
+## 🧪 Testing
 
 ```bash
-# Clone and install
-git clone https://github.com/kennedyraju55/apiwatch.git
-cd apiwatch
-pip install -e ".[dev]"
+# Run all tests
+pytest tests/ -v
 
-# Run tests
-python -m pytest tests/ -v
+# With coverage
+pytest tests/ --cov=apiwatch --cov-report=term-missing
 
-# Run with coverage
-python -m pytest tests/ --cov=apiwatch --cov-report=term-missing
-
-# Try against a real API
+# Try against real APIs
 apiwatch scan examples/github_api.yml
-apiwatch scan examples/rest_api.yml
 ```
 
-## Tech Stack
+---
 
-- **Python 3.10+** — Modern Python with type hints
-- **Click** — CLI framework
-- **Rich** — Beautiful terminal output
-- **aiohttp** — Async HTTP client
-- **jsonschema** — JSON Schema validation
-- **PyYAML** — Contract file parsing
-- **pytest** — Testing framework (90 tests, <1s)
+## 🤝 Contributing
 
-## Why apiwatch?
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-| Feature | apiwatch | Postman | curl scripts | Dredd |
-|---------|----------|---------|--------------|-------|
-| YAML contracts | ✅ | ❌ JSON | ❌ | ✅ |
-| CLI-native | ✅ | ❌ GUI | ✅ | ✅ |
-| Parallel testing | ✅ | ❌ | ❌ | ❌ |
-| JSON Schema validation | ✅ | ✅ | ❌ | ✅ |
-| Response time SLAs | ✅ | ✅ | ❌ | ❌ |
-| Multiple auth types | ✅ | ✅ | Manual | ❌ |
-| CI/CD reports (JUnit) | ✅ | Export | ❌ | ✅ |
-| Zero dependencies* | ✅ | Heavy | ✅ | Heavy |
-| Self-contained HTML | ✅ | ❌ | ❌ | ❌ |
-| Variable substitution | ✅ | ✅ | ❌ | ❌ |
+---
 
-*\* No external services or accounts needed*
-
-## License
+## 📄 License
 
 MIT License — see [LICENSE](LICENSE) for details.
 
-## Author
+---
 
-**Nrk Raju Guthikonda** — Senior Software Engineer at Microsoft  
-Copilot Search Infrastructure (Semantic Indexing, RAG)
+## 👤 Author
 
-- GitHub: [@kennedyraju55](https://github.com/kennedyraju55)
-- LinkedIn: [Nrk Raju Guthikonda](https://www.linkedin.com/in/nrk-raju-guthikonda-504066a8/)
+**Nrk Raju Guthikonda**  
+Senior Software Engineer @ Microsoft • Copilot Search Infrastructure
+
+- 🔗 [GitHub](https://github.com/kennedyraju55)
+- 💼 [LinkedIn](https://linkedin.com/in/nrk-raju-guthikonda-504066a8/)
+- ✍️ [dev.to](https://dev.to/kennedyraju55)
+- 📧 [Email](mailto:rajug058@gmail.com)
+
+---
+
+<div align="center">
+
+**Contract-driven API testing for the modern era — lightweight, CI-native, extensible**
+
+[⬆ Back to Top](#-apiwatch)
+
+</div>
